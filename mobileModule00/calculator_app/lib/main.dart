@@ -45,32 +45,51 @@ class _MyHomePageState extends State<MyHomePage> {
   final TextEditingController _resultController =
       TextEditingController(text: '0');
 
+  final ScrollController _expressionScroll = ScrollController();
+
   @override
   void dispose() {
+    _expressionScroll.dispose();
     _expressionController.dispose();
     _resultController.dispose();
     super.dispose();
   }
 
   void _onButtonPressed(String label) {
-  final current = _expressionController.text;
+    debugPrint('button pressed: $label');
+    final current = _expressionController.text;
 
-  switch (label) {
-    case 'AC':
-      _expressionController.text = '0';
-      _resultController.text = '0';
-    case 'C':
-      _expressionController.text = deleteLast(current);
-    case '=':
-      _resultController.text = calculate(current);
-    default:
-      _expressionController.text = append(current, label);
+    switch (label) {
+      case 'AC':
+        _expressionController.text = '0';
+        _resultController.text = '0';
+      case 'C':
+        _expressionController.text = deleteLast(current);
+      case '=':
+        _resultController.text = calculate(current);
+      default:
+        _expressionController.text = append(current, label);
+    }
+    _scrollToEnd();
   }
-}
 
-  Widget _display(TextEditingController controller, double fontSize) {
+  // Muestra el final de la expresión cuando no cabe entera.
+  // Espera a que se dibuje el texto nuevo para conocer su ancho.
+  void _scrollToEnd() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_expressionScroll.hasClients) return;
+      _expressionScroll.jumpTo(_expressionScroll.position.maxScrollExtent);
+    });
+  }
+
+  Widget _display(
+    TextEditingController controller,
+    double fontSize, {
+    ScrollController? scrollController,
+  }) {
     return TextField(
       controller: controller,
+      scrollController: scrollController,
       readOnly: true,
       textAlign: TextAlign.right,
       style: TextStyle(fontSize: fontSize, color: Colors.blueGrey),
@@ -94,7 +113,11 @@ class _MyHomePageState extends State<MyHomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _display(_expressionController, 40),
+              _display(
+                _expressionController,
+                40,
+                scrollController: _expressionScroll,
+              ),
               _display(_resultController, 28),
               const Divider(),
               // El teclado ocupa todo el espacio que queda.

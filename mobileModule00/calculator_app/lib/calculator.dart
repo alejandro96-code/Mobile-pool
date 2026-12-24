@@ -55,22 +55,15 @@ String _format(double value) {
   return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
 }
 
-const _divisionByZeroError = 'Error: Cannot be divided by 0';
-const _notAnOperationError = 'Error: Not an operation';
-
-// Un "/" seguido de un cero: "/0", "/-0", "/0.00" (pero no "/0.5")
-final _divisionByZero = RegExp(r'/[-+]*0+(\.0*)?(?![\d.])');
-
 String calculate(String expression) {
   try {
     final parsed = GrammarParser().parse(expression);
     final result = RealEvaluator().evaluate(parsed).toDouble();
-    if (_divisionByZero.hasMatch(expression)) return _divisionByZeroError;
-    // Resultado demasiado grande para un double
+    // Dividir por 0 o un resultado demasiado grande
     if (!result.isFinite) return 'Error';
     return _format(result);
   } catch (_) {
     // El parser no entiende la expresión: "3+", "5."
-    return _notAnOperationError;
+    return 'Error';
   }
 }
