@@ -1,16 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+//Calc Button class with styles all calling onPressed function
 class CalcButton extends StatelessWidget {
   const CalcButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.color = Colors.blueGrey,
   });
 
   final String label;
   final void Function(String) onPressed;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -20,15 +19,12 @@ class CalcButton extends StatelessWidget {
         child: ElevatedButton(
           onPressed: () => onPressed(label),
           style: ElevatedButton.styleFrom(
-            backgroundColor: color,
+            backgroundColor: Colors.blueGrey,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             padding: EdgeInsets.zero,
           ),
-          // FittedBox reduce el texto si el botón es muy pequeño.
-          child: FittedBox(
-            child: Text(label, style: const TextStyle(fontSize: 18)),
-          ),
+          child: Text(label, style: const TextStyle(fontSize: 18)),
         ),
       ),
     );

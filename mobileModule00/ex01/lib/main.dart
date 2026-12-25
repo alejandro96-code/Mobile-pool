@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+//main funtion
 void main() {
   runApp(const MyApp());
 }
 
+//MyApp fuction with MyHomePage widget
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -20,6 +21,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
+//MyHomePage widget with state to start the aplication
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
   final String title;
@@ -27,6 +29,7 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
+//_MyHomePageState content
 class _MyHomePageState extends State<MyHomePage> {
 
   String _text = 'A simple text';
