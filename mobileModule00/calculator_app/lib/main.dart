@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'widgets/calc_button.dart';
 import 'calculator.dart';
 
+//main funtion
 void main() {
   runApp(const MyApp());
 }
 
+//MyApp class with MyHomePage widget
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -23,6 +23,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
+//MyHomePage widget with state to start the aplication
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
   final String title;
@@ -30,8 +31,18 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
+/*
+  _MyHomePageState with:
+  one list of List<String> to use buttons
+  two TextEditingController with operate Expresion and result
+  one ScrollController with _scrollToEnd to see the last number if expresion its os big
+  _onButtonPressed with debugPrint ands switch case with calculator.dart funtions
+  1 widget with styles for operate Expresion and result saving in state for update
+  1 widget with:
+    styles for build and expanded for use all the remaining space
+    SafeArea to automatic margin and padding withour notch
+*/
 class _MyHomePageState extends State<MyHomePage> {
-  // El teclado descrito como datos: cada lista interna es una fila.
   static const List<List<String>> _buttons = [
     ['7', '8', '9', 'C', 'AC'],
     ['4', '5', '6', '+', '-'],
@@ -39,13 +50,11 @@ class _MyHomePageState extends State<MyHomePage> {
     ['0', '.', '00', '='],
   ];
 
-  // Controllers de los TextField. Se guardan en el State para poder
+  final ScrollController _expressionScroll = ScrollController();
   final TextEditingController _expressionController =
       TextEditingController(text: '0');
   final TextEditingController _resultController =
       TextEditingController(text: '0');
-
-  final ScrollController _expressionScroll = ScrollController();
 
   @override
   void dispose() {
@@ -73,8 +82,6 @@ class _MyHomePageState extends State<MyHomePage> {
     _scrollToEnd();
   }
 
-  // Muestra el final de la expresión cuando no cabe entera.
-  // Espera a que se dibuje el texto nuevo para conocer su ancho.
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_expressionScroll.hasClients) return;
@@ -106,7 +113,6 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Colors.blueGrey,
         foregroundColor: Colors.white,
       ),
-      // SafeArea evita el notch y las barras del sistema.
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(8),
@@ -119,8 +125,6 @@ class _MyHomePageState extends State<MyHomePage> {
                 scrollController: _expressionScroll,
               ),
               _display(_resultController, 28),
-              const Divider(),
-              // El teclado ocupa todo el espacio que queda.
               Expanded(
                 child: Column(
                   children: [
@@ -133,7 +137,6 @@ class _MyHomePageState extends State<MyHomePage> {
                               CalcButton(
                                 label: label,
                                 onPressed: _onButtonPressed,
-                                color: Colors.blueGrey,
                               ),
                           ],
                         ),
