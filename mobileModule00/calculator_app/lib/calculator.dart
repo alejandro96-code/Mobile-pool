@@ -31,6 +31,15 @@ String append(String current, String label) {
 
   if (current == '0' && label == '-') return '-';
 
+  if (_operators.contains(label)) {
+    final base = current.replaceFirst(RegExp(r'[-+*/]+$'), '');
+    final trailing = current.length - base.length;
+
+    if (base.isEmpty) return current;
+    if (label == '-') return trailing < 2 ? '$current-' : current;
+    return base + label;
+  }
+
   if (lastNumber == '0') {
     if (label == '0' || label == '00') return current;
     if (_digits.contains(label)) {
