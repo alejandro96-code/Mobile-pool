@@ -34,6 +34,8 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  final TextEditingController _searchController = TextEditingController();
+  String _location = '';
 
   @override
   void initState() {
@@ -44,20 +46,46 @@ class _MyHomePageState extends State<MyHomePage>
   @override
   void dispose() {
     _tabController.dispose();
+    _searchController.dispose();
     super.dispose();
+  }
+
+  void _onSearch(String text) {
+    setState(() => _location = text.trim());
+  }
+
+  void _onGeolocation() {
+    FocusScope.of(context).unfocus();
+    _searchController.clear();
+    setState(() => _location = 'Geolocation');
+  }
+
+  Widget _tabContent(String name) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Text(
+          _location.isEmpty ? name : '$name\n$_location',
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: TopBar(controller: _tabController),
+      appBar: TopBar(
+        searchController: _searchController,
+        onSearch: _onSearch,
+        onGeolocation: _onGeolocation,
+      ),
       body: SafeArea(
         child: TabBarView(
           controller: _tabController,
-          children: const [
-            Center(child: Text('Currently')),
-            Center(child: Text('Today')),
-            Center(child: Text('Weekly')),
+          children: [
+            _tabContent('Currently'),
+            _tabContent('Today'),
+            _tabContent('Weekly'),
           ],
         ),
       ),
