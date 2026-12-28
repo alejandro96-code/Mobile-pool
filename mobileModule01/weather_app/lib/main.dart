@@ -15,22 +15,25 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Mobile Piscine',
-      theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Weather app'),
+      home: const MyHomePage(),
     );
   }
 }
 
-//MyHomePage widget with state to start the aplication
+//MyHomePage class with state to start the aplication
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-  final String title;
+  const MyHomePage({super.key});
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
+/*
+  State of MyHomePage with init states and 2 funtions asn 2 widget
+  _onSearch funtion for use your text in _location String
+  _onGeolocation funtion for use 'Geolocation' in _location String
+  _tabContent widget for use _location text and print
+  build widget with all builder using _tabContent widget
+*/
 class _MyHomePageState extends State<MyHomePage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;

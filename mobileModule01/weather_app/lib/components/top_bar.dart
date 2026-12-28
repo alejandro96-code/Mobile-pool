@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-//TopBar with a search TextField and a geolocation button
+/*
+  TopBar with a search TextField and a geolocation button
+  implements PreferredSizeWidget  its obligatori because
+  Scaffold need to know the height
+*/
 class TopBar extends StatelessWidget implements PreferredSizeWidget {
   const TopBar({
     super.key,
@@ -19,13 +23,17 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      backgroundColor: Colors.blueGrey,
+      foregroundColor: Colors.white,
       title: TextField(
         controller: searchController,
         onSubmitted: onSearch,
         textInputAction: TextInputAction.search,
+        style: const TextStyle(color: Colors.white),
+        cursorColor: Colors.white,
         decoration: const InputDecoration(
           hintText: 'Search location...',
-          prefixIcon: Icon(Icons.search),
+          hintStyle: TextStyle(color: Colors.white70),
           border: InputBorder.none,
         ),
       ),

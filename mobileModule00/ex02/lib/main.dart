@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
-//MyHomePage widget with state to start the aplication
+//MyHomePage class with state to start the aplication
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
   final String title;
