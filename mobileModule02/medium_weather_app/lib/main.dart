@@ -65,7 +65,7 @@ class _MyHomePageState extends State<MyHomePage>
   }
 
   Future<void> _onGeolocation() async {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     _searchController.clear();
     try {
       final position = await LocationService.getCurrentPosition();
