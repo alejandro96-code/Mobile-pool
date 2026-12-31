@@ -9,11 +9,13 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
   const TopBar({
     super.key,
     required this.searchController,
+    required this.onChanged,
     required this.onSearch,
     required this.onGeolocation,
   });
 
   final TextEditingController searchController;
+  final ValueChanged<String> onChanged;
   final ValueChanged<String> onSearch;
   final VoidCallback onGeolocation;
 
@@ -27,6 +29,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: Colors.white,
       title: TextField(
         controller: searchController,
+        onChanged: onChanged,
         onSubmitted: onSearch,
         textInputAction: TextInputAction.search,
         style: const TextStyle(color: Colors.white),
