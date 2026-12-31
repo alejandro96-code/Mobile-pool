@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'components/top_bar.dart';
 import 'components/bottom_bar.dart';
 import 'components/suggestion_list.dart';
+import 'components/weather_views.dart';
 import 'models/city.dart';
+import 'models/weather.dart';
 import 'services/geocoding_service.dart';
 import 'services/location_service.dart';
+import 'services/weather_service.dart';
 
 //main funtion
 void main() {
@@ -36,19 +39,25 @@ class MyHomePage extends StatefulWidget {
   State of MyHomePage with the search, the geolocation and the tabs
   _onSearchChanged waits 300 ms after the last key and asks for suggestions
   _onSearch is for the enter key, it uses the first city found
-  _selectCity saves the city in _location and closes the suggestions
+  _selectCity is for a city of the list, it closes the list and asks for
+  the weather
+  _loadWeather saves the city and the weather for the 3 tabs
+  _onGeolocation asks the GPS for the coordinates and uses that city, or
+  saves the message in _error if there is no permission
   _searchId and _locationId change with every new request, so if an old
   answer arrives late we can ignore it
-  _onGeolocation funtion asks the GPS for the coordinates and saves them
-  in _location, or saves the message in _error if there is no permission
-  _tabContent widget for use _location text and print, or _error in red
-  build widget with all builder using _tabContent widget
+  _tabContent shows the error, the loading or the view of the tab
 */
 class _MyHomePageState extends State<MyHomePage>
     with SingleTickerProviderStateMixin {
+  static const String _connectionMessage =
+      'The service connection is lost, please check your internet connection or try again later';
+
   late final TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
-  String _location = '';
+  City? _city;
+  Weather? _weather;
+  bool _loading = false;
   String? _error;
   List<City> _suggestions = [];
   Timer? _debounce;
@@ -97,79 +106,105 @@ class _MyHomePageState extends State<MyHomePage>
     });
   }
 
+  //new request for the 3 tabs, returns the id to know if it is the last one
+  int _startLoading() {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    return ++_locationId;
+  }
+
+  void _showError(String message) {
+    setState(() {
+      _city = null;
+      _weather = null;
+      _loading = false;
+      _error = message;
+    });
+  }
+
+  Future<void> _loadWeather(City city, int id) async {
+    try {
+      final weather = await WeatherService.getWeather(city);
+      if (!mounted || id != _locationId) return;
+      setState(() {
+        _city = city;
+        _weather = weather;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted || id != _locationId) return;
+      _showError(_connectionMessage);
+    }
+  }
+
   Future<void> _onSearch(String text) async {
     _closeSuggestions();
     final String name = text.trim();
     if (name.isEmpty) return;
-    final int id = ++_locationId;
+    final int id = _startLoading();
+    List<City> cities;
     try {
-      final cities = await GeocodingService.searchCities(name);
-      if (!mounted || id != _locationId) return;
-      if (cities.isEmpty) {
-        _showError('Could not find any result for "$name"');
-      } else {
-        _selectCity(cities.first);
-      }
+      cities = await GeocodingService.searchCities(name);
     } catch (_) {
       if (!mounted || id != _locationId) return;
-      _showError('The service connection is lost, please try again later');
+      _showError(_connectionMessage);
+      return;
     }
+    if (!mounted || id != _locationId) return;
+    if (cities.isEmpty) {
+      _showError('Could not find any result for "$name"');
+      return;
+    }
+    await _loadWeather(cities.first, id);
   }
 
   void _selectCity(City city) {
     FocusManager.instance.primaryFocus?.unfocus();
     _closeSuggestions();
-    _locationId++;
     _searchController.text = city.name;
-    setState(() {
-      _location =
-          '${city.name}\n${city.details}\n${city.latitude} ${city.longitude}';
-      _error = null;
-    });
-  }
-
-  void _showError(String message) {
-    setState(() {
-      _location = '';
-      _error = message;
-    });
+    _loadWeather(city, _startLoading());
   }
 
   Future<void> _onGeolocation() async {
     FocusManager.instance.primaryFocus?.unfocus();
     _searchController.clear();
     _closeSuggestions();
-    final int id = ++_locationId;
+    final int id = _startLoading();
     try {
       final position = await LocationService.getCurrentPosition();
+      final city = await GeocodingService.cityFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
       if (!mounted || id != _locationId) return;
-      setState(() {
-        _location = '${position.latitude} ${position.longitude}';
-        _error = null;
-      });
+      await _loadWeather(city, id);
     } on LocationException catch (e) {
       if (!mounted || id != _locationId) return;
       _showError(e.message);
     }
   }
 
-  Widget _tabContent(String name) {
+  Widget _tabContent(String name, Widget Function(City, Weather) view) {
     final String? error = _error;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: error != null
-            ? Text(
-                error,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.red),
-              )
-            : Text(
-                _location.isEmpty ? name : '$name\n$_location',
-                textAlign: TextAlign.center,
-              ),
-      ),
-    );
+    final City? city = _city;
+    final Weather? weather = _weather;
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (error != null) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            error,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.red),
+          ),
+        ),
+      );
+    }
+    if (city == null || weather == null) return Center(child: Text(name));
+    return view(city, weather);
   }
 
   @override
@@ -187,9 +222,18 @@ class _MyHomePageState extends State<MyHomePage>
             TabBarView(
               controller: _tabController,
               children: [
-                _tabContent('Currently'),
-                _tabContent('Today'),
-                _tabContent('Weekly'),
+                _tabContent(
+                  'Currently',
+                  (city, weather) => CurrentView(city: city, weather: weather),
+                ),
+                _tabContent(
+                  'Today',
+                  (city, weather) => TodayView(city: city, weather: weather),
+                ),
+                _tabContent(
+                  'Weekly',
+                  (city, weather) => WeeklyView(city: city, weather: weather),
+                ),
               ],
             ),
             if (_suggestions.isNotEmpty)
