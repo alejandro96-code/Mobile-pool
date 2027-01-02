@@ -29,6 +29,8 @@ class Weather {
         temperature: (current['temperature_2m'] as num).toDouble(),
         description: weatherDescription(current['weather_code'] as int),
         windSpeed: (current['wind_speed_10m'] as num).toDouble(),
+        code: current['weather_code'] as int,
+        isDay: current['is_day'] == 1,
       ),
       hourly: [
         for (int i = 0; i < hours.length; i++)
@@ -38,6 +40,8 @@ class Weather {
               temperature: (hourly['temperature_2m'][i] as num).toDouble(),
               description: weatherDescription(hourly['weather_code'][i] as int),
               windSpeed: (hourly['wind_speed_10m'][i] as num).toDouble(),
+              code: hourly['weather_code'][i] as int,
+              isDay: hourly['is_day'][i] == 1,
             ),
       ],
       daily: [
@@ -59,6 +63,8 @@ class HourWeather {
     required this.temperature,
     required this.description,
     required this.windSpeed,
+    required this.code,
+    required this.isDay,
   });
 
   //time comes like 2026-12-31T11:30
@@ -66,6 +72,9 @@ class HourWeather {
   final double temperature;
   final String description;
   final double windSpeed;
+  //WMO code and day or night, we need them to choose the icon
+  final int code;
+  final bool isDay;
 
   String get hour => time.split('T').last;
 }

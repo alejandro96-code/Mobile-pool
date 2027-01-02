@@ -13,6 +13,7 @@ dependencies:
   geolocator: ^14.2.0
   http: ^1.7.0
   geocoding: ^5.1.0
+  weather_icons: ^3.0.0
 
 dev_dependencies:
   flutter_test:
