@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Mobile Piscine',
+      title: 'weather_app',
       home: const MyHomePage(),
     );
   }
